@@ -1,6 +1,36 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 
 export default function Home() {
+  const [count, setCount] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleDouble = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/double_number", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ number: count }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to double number");
+      }
+
+      const data = await response.json();
+      setCount(data.result);
+    } catch (error) {
+      console.error("Error doubling number:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
@@ -33,6 +63,18 @@ export default function Home() {
             </a>{" "}
             center.
           </p>
+          <div className="flex flex-col items-center gap-4 mt-4">
+            <div className="text-4xl font-bold text-black dark:text-zinc-50">
+              {count}
+            </div>
+            <button
+              onClick={handleDouble}
+              disabled={isLoading}
+              className="flex h-12 items-center justify-center rounded-full bg-foreground px-8 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? "Doubling..." : "Double"}
+            </button>
+          </div>
         </div>
         <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
           <a
